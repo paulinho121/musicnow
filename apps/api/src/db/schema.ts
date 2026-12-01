@@ -87,7 +87,7 @@ export const profile = pgTable('profile', {
    * Imagens do destaque do início, escolhidas pela pessoa (até 5). Os arquivos ficam em
    * UPLOAD_DIR/hero/<userId>/<id>.webp; aqui só os dados.
    */
-  heroImages: jsonb().$type<{ id: string; w: number; h: number }[]>().notNull().default([]),
+  heroImages: jsonb().$type<{ id: string; w: number; h: number; ext?: 'jpg' }[]>().notNull().default([]),
   /** Lembretes por e-mail (show amanhã, fim do teste). Os de pagamento sempre vão. */
   emailReminders: boolean().notNull().default(true),
   ...timestamps,

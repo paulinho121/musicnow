@@ -27,7 +27,7 @@ export function HeroBackground({ images }: { images: HeroImage[] }) {
       {images.map((img, i) => (
         <img
           key={img.id}
-          src={heroImageUrl(img.id)}
+          src={heroImageUrl(img)}
           alt=""
           className={clsx('absolute inset-0 size-full object-cover transition-opacity duration-1000', i === current ? 'opacity-100' : 'opacity-0')}
           // Só baixa a próxima quando for a vez dela (economiza dados no celular).
@@ -70,7 +70,7 @@ export function HeroCustomizeDialog({ images, open, onClose }: { images: HeroIma
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {images.map((img) => (
             <div key={img.id} className="group relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-2">
-              <img src={heroImageUrl(img.id)} alt="" className="size-full object-cover" />
+              <img src={heroImageUrl(img)} alt="" className="size-full object-cover" />
               <button
                 className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-lg bg-black/60 text-white backdrop-blur hover:bg-danger"
                 onClick={() => remove.mutate(img.id, { onError: (e) => toast(e.message, 'error') })}

@@ -86,7 +86,22 @@ describe('imagens do início', () => {
     expect((await getImg(outro, id)).status).toBe(404)
   })
 
-  it('só WebP, e no máximo 5', async () => {
+  it('JPEG também (o Safari do iPhone não gera WebP)', async () => {
+    const jpeg = new Uint8Array(80).fill(7)
+    jpeg.set([0xff, 0xd8, 0xff, 0xe0], 0)
+    const r = await upload(outro, jpeg)
+    expect(r.status).toBe(201)
+    const img = r.data.heroImages[0]
+    expect(img.ext).toBe('jpg')
+    const res = await app.request(`/api/me/hero/${img.id}.jpg`, { headers: { origin: ORIGIN, cookie: outro.cookie } })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toBe('image/jpeg')
+    // O mesmo id com a extensão errada não existe.
+    expect((await getImg(outro, img.id)).status).toBe(404)
+    expect((await call(outro, 'DELETE', `/me/hero/${img.id}`)).status).toBe(200)
+  })
+
+  it('só WebP ou JPEG, e no máximo 5', async () => {
     expect((await upload(paulo, new TextEncoder().encode('não é imagem nenhuma, só texto'))).status).toBe(400)
     for (let i = 0; i < 4; i++) expect((await upload(paulo)).status).toBe(201)
     const sexta = await upload(paulo)
