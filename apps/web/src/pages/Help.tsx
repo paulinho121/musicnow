@@ -101,7 +101,15 @@ const FAQ: { topic: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: 'Como escrevo só os acordes, em compassos?',
-        a: 'Use barras: | C | F | G | G |. Cada "/" soma um tempo ao acorde (| C7M / / Dm7 | = 3 tempos + 1) e a figura aparece em cima. Também valem repetição (||: :|| x2), ataque (x), pausa (N.C.) e casas 1 e 2.',
+        a: 'Use barras: | C | F | G | G |. Cada espaço entre barras é um compasso e o app desenha a figura (semibreve, mínima, semínima…) em cima de cada acorde. Também valem repetição (||: Am | D7 :|| x2), repetir o compasso (%), ataque (x), pausa (N.C.) e casas (||: C |1. G :||2. G7 |). No editor, abra "Como escrever o ritmo" para ver todos os exemplos.',
+      },
+      {
+        q: 'Como escrevo mínima, colcheia e semicolcheia?',
+        a: 'A figura é calculada sozinha. Sem "/", o compasso é dividido por igual. Em 4/4: | C | é semibreve; | C G |, duas mínimas; | C G Am F |, quatro semínimas; 8 acordes no compasso (| C C G G Am Am F F |), colcheias; 16, semicolcheias (ou 8 num compasso 2/4). Cada "/" soma um tempo ao acorde de antes: | C7M / / Dm7 | dá mínima pontuada + semínima. Em 6/8 e 12/8, cada tempo e cada "/" vale uma colcheia. Escolha o compasso no campo "Compasso" do editor (o padrão é 4/4).',
+      },
+      {
+        q: 'Como coloco pausas?',
+        a: 'Escreva N.C. (ninguém toca) no lugar do acorde: ela segue as mesmas regras e aparece com o desenho da pausa. Em 4/4: | N.C. | é pausa de semibreve; | C / N.C. / |, mínima + pausa de mínima; | C G N.C. F |, pausa de semínima no 3º tempo; | C C G G N.C. N.C. F F |, pausas de colcheia.',
       },
       {
         q: 'A tablatura muda junto com o tom?',

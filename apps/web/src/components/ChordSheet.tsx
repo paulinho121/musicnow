@@ -540,7 +540,7 @@ const FIGURES: Record<string, { name: string; hollow: boolean; stem: boolean; fl
  * A figura musical do tempo que o acorde dura, desenhada (não um caractere: fica igual no
  * iPhone, no Android e no PDF). Duração sem figura (ex.: 3 acordes em 4/4) não mostra nada.
  */
-function NoteFigure({ quarters, rest = false }: { quarters: number; rest?: boolean }) {
+export function NoteFigure({ quarters, rest = false }: { quarters: number; rest?: boolean }) {
   const f = FIGURES[String(Math.round(quarters * 100) / 100)]
   if (!f) return <span className="h-[1.15em]" aria-hidden />
   if (rest) return <RestFigure quarters={quarters} dot={f.dot} name={f.name.replace(/^\S+/, (n) => `pausa de ${n}`)} />

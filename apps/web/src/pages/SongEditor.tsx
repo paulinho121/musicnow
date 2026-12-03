@@ -19,6 +19,7 @@ import { FindLinks } from '../components/FindLinks'
 import { ChordAligner } from '../components/ChordAligner'
 import { CoverPicker } from '../components/CoverPicker'
 import { MetadataLookup } from '../components/MetadataLookup'
+import { NotationGuide } from '../components/NotationGuide'
 import { ReferenceLinkInput } from '../components/ReferenceLinkInput'
 import { TrackLinkFill } from '../components/TrackLinkFill'
 import { ErrorState, PageSpinner, useToast } from '../components/ui'
@@ -309,11 +310,10 @@ export function SongEditor() {
             <p className="mt-2 flex gap-2 text-xs text-muted">
               <HelpCircle className="size-4 shrink-0" />
               Escreva os acordes na linha de cima da letra. Seções entre colchetes: [Intro], [Verso], [Pré-refrão], [Refrão],
-              [Ponte], [Solo], [Final]. Só os acordes, em compassos: <code className="font-mono">| C | F | G | G |</code>{' '}
-              (repetição: <code className="font-mono">||: Am | D7 :|| x2</code>; cada <code className="font-mono">/</code> soma um tempo:{' '}
-              <code className="font-mono">| C7M / / Dm7 |</code>; ataque <code className="font-mono">x</code>, pausa{' '}
-              <code className="font-mono">N.C.</code>, casas <code className="font-mono">|1. … :||2. … |</code>). Pode colar cifras de outros sites.
+              [Ponte], [Solo], [Final]. Só os acordes, em compassos: <code className="font-mono">| C | F | G | G |</code>. Pode colar
+              cifras de outros sites.
             </p>
+            <NotationGuide />
             {form.title.trim() && !form.content.trim() && (
               <div className="mt-3 rounded-xl bg-surface-2 p-3">
                 <p className="mb-2 text-xs text-muted">Procurar a cifra desta música (abre o site em outra aba):</p>
