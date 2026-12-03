@@ -1,8 +1,9 @@
 // Importação de cifras: converte ChordPro, OnSong, OpenSong e texto colado
 // para o formato do Ensaio Fácil (acordes sobre a letra, seções entre colchetes).
+import { fromChordSheetCom, isChordSheetComText } from './chordsheet'
 import { guessKey, isChord, isChordLine, parseChord, sectionTypeFromLabel, transposeKey, cleanSheetText } from './chords'
 
-export type ImportFormat = 'chordpro' | 'onsong' | 'opensong' | 'text' | 'guitarpro' | 'word'
+export type ImportFormat = 'chordpro' | 'onsong' | 'opensong' | 'text' | 'guitarpro' | 'word' | 'chordsheet'
 
 export interface ImportedSong {
   title: string
@@ -415,6 +416,7 @@ export function detectFormat(text: string, fileName = ''): ImportFormat {
   if (['gp', 'gp3', 'gp4', 'gp5', 'gpx'].includes(ext)) return 'guitarpro'
   if (/^\s*\{\s*(title|t|start_of_|soc|sov|key|artist|subtitle|st)\b/im.test(text)) return 'chordpro'
   if (ext === 'onsong') return 'onsong'
+  if (isChordSheetComText(text)) return 'chordsheet'
   const lines = text.split(/\r?\n/)
   const inline = lines.filter(hasInlineChords).length
   if (inline >= 2 && lines.some((l) => META_RE.test(l) || /^\s*[^:[\]{}]{2,30}:\s*$/.test(l))) return 'onsong'
@@ -426,5 +428,7 @@ export function parseSongFile(text: string, fileName?: string): ImportedSong {
   const format = detectFormat(text, fileName)
   if (format === 'opensong') return parseOpenSong(text, fileName)
   if (format === 'chordpro' || format === 'onsong') return parseChordProLike(text, format, fileName)
+  if (format === 'chordsheet')
+    return finish({ meta: {}, content: fromChordSheetCom(cleanSheetText(text)), format, warnings: [], fileName })
   return parsePlainText(text, fileName)
 }

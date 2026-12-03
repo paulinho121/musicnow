@@ -1,6 +1,7 @@
 export * from './chords'
 export * from './domain'
 export * from './import'
+export * from './chordsheet'
 export * from './export'
 export * from './audio'
 export * from './links'

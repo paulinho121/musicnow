@@ -45,6 +45,7 @@ const FORMAT_LABEL: Record<ImportedSong['format'], string> = {
   text: 'Texto',
   guitarpro: 'Guitar Pro',
   word: 'Word',
+  chordsheet: 'chordsheet.com',
 }
 
 interface Item {
@@ -323,7 +324,7 @@ export function Importer() {
         <div>
           <h1 className="text-xl sm:text-2xl font-bold">Importar cifras</h1>
           <p className="text-sm text-muted">
-            ChordPro, OnSong, OpenSong, caderno de cifras do Word (.docx) ou texto copiado de qualquer lugar.
+            ChordPro, OnSong, OpenSong, caderno de cifras do Word (.docx), chordsheet.com ou texto copiado de qualquer lugar.
           </p>
         </div>
       </div>

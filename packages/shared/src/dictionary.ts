@@ -374,7 +374,7 @@ export function splitChordLine(line: string): ChordLinePart[] {
   while ((m = re.exec(line))) {
     push(line.slice(pos, m.index))
     const token = m[0]
-    const lead = token.startsWith('(') ? '(' : ''
+    const lead = /^<?\(?/.exec(token)![0]
     const trail = token.endsWith(')') && !isChord(token) ? ')' : ''
     const core = token.slice(lead.length, token.length - trail.length)
     if (isChord(core)) {

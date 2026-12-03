@@ -108,6 +108,14 @@ const FAQ: { topic: string; items: { q: string; a: string }[] }[] = [
         a: 'A figura é calculada sozinha. Sem "/", o compasso é dividido por igual. Em 4/4: | C | é semibreve; | C G |, duas mínimas; | C G Am F |, quatro semínimas; 8 acordes no compasso (| C C G G Am Am F F |), colcheias; 16, semicolcheias (ou 8 num compasso 2/4). Cada "/" soma um tempo ao acorde de antes: | C7M / / Dm7 | dá mínima pontuada + semínima. Em 6/8 e 12/8, cada tempo e cada "/" vale uma colcheia. Escolha o compasso no campo "Compasso" do editor (o padrão é 4/4).',
       },
       {
+        q: 'Como coloco Segno, Coda, D.S. al Coda e antecipação?',
+        a: 'Escreva por extenso na linha de compassos e o app desenha o sinal em cima do compasso: "Segno | Bm7 | A |", "Coda | D | A |", "| Bm7 | F# | Para o Coda", "| G | % | D.S. al Coda". Também valem D.C. al Coda, D.S. al Fine, D.C. al Fine e Fine. Para antecipar um acorde (colcheia ligada), coloque < antes dele: | B <B/D# |.',
+      },
+      {
+        q: 'Uso o chordsheet.com. Consigo trazer as minhas cifras?',
+        a: 'Sim. Copie o texto da cifra no chordsheet.com e cole no campo da cifra (Nova música) ou em Músicas → Importar: o app converte sozinho para compassos, com repetições, Segno, Coda e antecipações. Confira na aba Ver antes de salvar.',
+      },
+      {
         q: 'Como coloco pausas?',
         a: 'Escreva N.C. (ninguém toca) no lugar do acorde: ela segue as mesmas regras e aparece com o desenho da pausa. Em 4/4: | N.C. | é pausa de semibreve; | C / N.C. / |, mínima + pausa de mínima; | C G N.C. F |, pausa de semínima no 3º tempo; | C C G G N.C. N.C. F F |, pausas de colcheia.',
       },

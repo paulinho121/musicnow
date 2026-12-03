@@ -55,8 +55,12 @@ function chordsOnly(line: string) {
     const pad = Math.max(m.index - plain, out ? 1 : 0)
     out += ' '.repeat(pad)
     plain += pad
-    if (isChord(token)) out += `[${token}]`
-    else {
+    const core = token.replace(/^<+/, '')
+    if (isChord(core)) {
+      // "<C" (antecipação): o "<" fica de fora dos colchetes e conta como letra.
+      out += `${token.slice(0, token.length - core.length)}[${core}]`
+      plain += token.length - core.length
+    } else {
       out += token
       plain += token.length
     }

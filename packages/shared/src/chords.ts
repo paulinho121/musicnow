@@ -178,7 +178,59 @@ export function sectionTypeFromLabel(label: string): SectionType | null {
 }
 
 // Tokens que podem aparecer numa linha de acordes sem serem acordes.
-const NOISE_RE = /^(\||\|\||\(|\)|x\d+|\d+x|%|-+|\/+|\.+|:|x|×|n\.?c\.?|\d\.)$/i
+const NOISE_RE = /^(\||\|\||\(|\)|x\d+|\d+x|%|-+|\/+|\.+|:|x|×|n\.?c\.?|\d\.|<)$/i
+
+// ---------------------------------------------------------------------------
+// Sinais de navegação da partitura, escritos por extenso na linha de compassos:
+// "|| Bm7 | A | G7 | % |" com "Segno" antes, "Para o Coda" no fim, "D.S. al Coda"...
+
+export type NavMark = 'segno' | 'coda' | 'toCoda' | 'ds' | 'dc' | 'dsAlCoda' | 'dsAlFine' | 'dcAlCoda' | 'dcAlFine' | 'fine'
+
+export const NAV_LABELS: Record<NavMark, string> = {
+  segno: 'Segno',
+  coda: 'Coda',
+  toCoda: 'Para o Coda',
+  ds: 'D.S.',
+  dc: 'D.C.',
+  dsAlCoda: 'D.S. al Coda',
+  dsAlFine: 'D.S. al Fine',
+  dcAlCoda: 'D.C. al Coda',
+  dcAlFine: 'D.C. al Fine',
+  fine: 'Fine',
+}
+
+/** Segno e Coda marcam o começo de um compasso; os outros, o fim. */
+export const navMarkAtStart = (m: NavMark) => m === 'segno' || m === 'coda'
+
+const NAV_RE = /(^|[\s|])(D\.\s?[SC]\.\s*al\s+(?:Coda|Fine)|D\.\s?[SC]\.|(?:Para\s+o|Ao|To)\s+Coda|Segno|Coda|Fine|𝄋|𝄌)(?=[\s|]|$)/giu
+
+const NAV_KEYS: Record<string, NavMark> = {
+  segno: 'segno',
+  '𝄋': 'segno',
+  coda: 'coda',
+  '𝄌': 'coda',
+  paraocoda: 'toCoda',
+  aocoda: 'toCoda',
+  tocoda: 'toCoda',
+  ds: 'ds',
+  dc: 'dc',
+  dsalcoda: 'dsAlCoda',
+  dsalfine: 'dsAlFine',
+  dcalcoda: 'dcAlCoda',
+  dcalfine: 'dcAlFine',
+  fine: 'fine',
+}
+
+/** Tira os sinais de navegação do texto (de um compasso ou da linha) e diz quais eram. */
+export function extractNavMarks(text: string): { text: string; marks: NavMark[] } {
+  const marks: NavMark[] = []
+  const rest = text.replace(NAV_RE, (_all, pre: string, mark: string) => {
+    const key = mark.toLowerCase().replace(/[\s.]/g, '')
+    if (NAV_KEYS[key]) marks.push(NAV_KEYS[key])
+    return pre + ' '.repeat(mark.length)
+  })
+  return { text: rest, marks }
+}
 
 /**
  * Limpa o texto colado de sites, PDF e WhatsApp: tira os caracteres invisíveis (espaço de
@@ -198,13 +250,14 @@ export function cleanSheetText(text: string): string {
 export function isChordLine(line: string): boolean {
   if (isTabLine(line)) return false
   // A barra de compasso separa acordes como um espaço: "|C|F|" = "| C | F |".
-  const tokens = line.trim().split(/[\s|]+/).filter(Boolean)
+  // Os sinais de navegação (Segno, Para o Coda, D.S. al Coda...) não contam.
+  const tokens = extractNavMarks(line).text.trim().split(/[\s|]+/).filter(Boolean)
   if (tokens.length === 0) return false
   let chords = 0
   let other = 0
   for (const t of tokens) {
-    // "(G7)" vira "G7", mas "C7(9)" já é um acorde e fica como está.
-    const clean = isChord(t) ? t : t.replace(/^\(|\)$/g, '')
+    // "(G7)" vira "G7", mas "C7(9)" já é um acorde e fica como está; "<C" é C antecipado.
+    const clean = isChord(t) ? t : t.replace(/^<+/, '').replace(/^\(|\)$/g, '')
     if (isChord(clean)) chords++
     else if (!NOISE_RE.test(t) && !NOISE_RE.test(clean)) other++
   }
@@ -250,7 +303,8 @@ export function parseTimeSignature(ts?: string | null): { beats: number; unit: n
 
 /** O que acontece dentro de um compasso, na ordem, com a duração em semínimas. */
 export type BarEvent =
-  | { kind: 'chord'; chord: string; beats: number }
+  /** `push`: antecipado ("<C"), entra uma colcheia antes do tempo, ligada. */
+  | { kind: 'chord'; chord: string; beats: number; push?: boolean }
   /** "x": ataque marcado (convenção/parada): a banda toca junto e corta. */
   | { kind: 'hit'; beats: number }
   /** "N.C.": ninguém toca. */
@@ -268,10 +322,18 @@ export function barEvents(bar: string, timeSignature?: string | null): BarEvent[
   const quarter = 4 / unit
   const out: BarEvent[] = []
   let slashes = false
-  for (const t of bar.trim().split(/\s+/).filter(Boolean)) {
+  let push = false
+  for (const raw of extractNavMarks(bar).text.trim().split(/\s+/).filter(Boolean)) {
+    // "<B/D#" (ou "<" sozinho antes do acorde): antecipação.
+    if (raw.startsWith('<')) push = true
+    const t = raw.replace(/^<+/, '')
+    if (!t) continue
     const core = t.replace(/^\(|\)$/g, '')
-    if (isChord(t)) out.push({ kind: 'chord', chord: t, beats: 1 })
-    else if (isChord(core)) out.push({ kind: 'chord', chord: core, beats: 1 })
+    const chord = isChord(t) ? t : isChord(core) ? core : null
+    if (chord) {
+      out.push(push ? { kind: 'chord', chord, beats: 1, push } : { kind: 'chord', chord, beats: 1 })
+      push = false
+    }
     else if (/^[x×]$/i.test(t)) out.push({ kind: 'hit', beats: 1 })
     else if (/^n\.?c\.?$/i.test(core)) out.push({ kind: 'rest', beats: 1 })
     else if (t === '%') out.push({ kind: 'repeat', beats: beats * quarter })
@@ -324,7 +386,7 @@ function mapChordsInLine(line: string, fn: (chord: string, index: number) => str
   let m: RegExpExecArray | null
   while ((m = re.exec(line))) {
     const token = m[0]
-    const lead = token.startsWith('(') ? '(' : ''
+    const lead = /^<?\(?/.exec(token)![0]
     const trail = token.endsWith(')') && !isChord(token) ? ')' : ''
     const core = token.slice(lead.length, token.length - trail.length)
     const next = isChord(core) ? lead + fn(core, k++) + trail : token
@@ -500,7 +562,7 @@ export function guessKey(content: string): string | null {
     const text = line.kind === 'chords' ? line.text : line.kind === 'section' ? line.chords : undefined
     if (!text) continue
     for (const t of text.split(/\s+/)) {
-      const c = parseChord(t.replace(/^\(|\)$/g, ''))
+      const c = parseChord(t.replace(/^<?\(?|\)$/g, ''))
       if (c) {
         const minor = c.suffix.startsWith('m') && !c.suffix.startsWith('maj')
         return transposeKey(c.root + (minor ? 'm' : ''), 0)

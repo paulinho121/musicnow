@@ -102,8 +102,34 @@ export function NotationGuide() {
             <li>
               <C>||</C> no começo marca o início de uma parte; <C>| C ||</C> no fim fecha a parte.
             </li>
+            <li>
+              <C>{'<'}</C> antes do acorde: <b className="text-text">antecipação</b> (entra uma colcheia antes, ligada). Ex.:{' '}
+              <C>{'| B <B/D# |'}</C>.
+            </li>
           </ul>
         </div>
+
+        <div className="space-y-1">
+          <p className="font-semibold text-text">Saltos: Segno, Coda, D.S. e D.C.</p>
+          <p>Escreva por extenso na própria linha de compassos; o app desenha o sinal em cima do compasso.</p>
+          <ul className="list-disc space-y-1 pl-4">
+            <li>
+              <C>Segno</C> ou <C>Coda</C> antes do compasso: <C>Segno | Bm7 | A |</C>, <C>Coda | D | A |</C>.
+            </li>
+            <li>
+              Depois do compasso: <C>Para o Coda</C>, <C>D.S. al Coda</C>, <C>D.S. al Fine</C>, <C>D.C. al Coda</C>,{' '}
+              <C>D.C. al Fine</C>, <C>D.S.</C>, <C>D.C.</C> e <C>Fine</C>. Ex.: <C>| Bm7 | F# | Para o Coda</C>.
+            </li>
+            <li>
+              D.S. volta ao Segno; D.C. volta ao começo. "al Coda": na volta, ao chegar no "Para o Coda", pula para o Coda; "al Fine":
+              termina no Fine.
+            </li>
+          </ul>
+        </div>
+
+        <p>
+          Copiou do <b className="text-text">chordsheet.com</b>? Cole aqui que o app converte sozinho para compassos (ou use Importar).
+        </p>
 
         <p>
           Se a divisão não der uma figura exata (ex.: 3 acordes em 4/4), o acorde aparece sem figura, e a cifra continua certa. Veja o resultado

@@ -1,6 +1,9 @@
 import {
+  cleanSheetText,
+  fromChordSheetCom,
   guessKey,
   isChord,
+  isChordSheetComText,
   LICENSES,
   MAJOR_KEYS,
   MINOR_KEYS,
@@ -303,6 +306,15 @@ export function SongEditor() {
               className="sheet input min-h-[22rem] resize-y py-3 text-[15px] leading-relaxed"
               value={form.content}
               onChange={(e) => set('content', e.target.value)}
+              onPaste={(e) => {
+                // Cifra copiada do chordsheet.com ("=INTRO", "(Bm%GMaj7%)"): vira compassos na hora.
+                const text = cleanSheetText(e.clipboardData.getData('text/plain'))
+                if (!isChordSheetComText(text)) return
+                e.preventDefault()
+                const el = e.currentTarget
+                set('content', el.value.slice(0, el.selectionStart) + fromChordSheetCom(text) + el.value.slice(el.selectionEnd))
+                toast('Cifra do chordsheet.com convertida para compassos. Confira na aba Ver.', 'ok')
+              }}
               placeholder={PLACEHOLDER}
               spellCheck={false}
               wrap="off"

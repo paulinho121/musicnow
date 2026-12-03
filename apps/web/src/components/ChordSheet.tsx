@@ -1,4 +1,4 @@
-import { barEvents, chordBassLine, isBarLine, isChordLine, parseChord, parseSheet, SECTION_LABELS, splitChordLine, wrapChordPair, type SectionType, type SheetLine } from '@ensaio/shared'
+import { barEvents, chordBassLine, extractNavMarks, isBarLine, isChordLine, NAV_LABELS, navMarkAtStart, type NavMark, parseChord, parseSheet, SECTION_LABELS, splitChordLine, wrapChordPair, type SectionType, type SheetLine } from '@ensaio/shared'
 import clsx from 'clsx'
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAccidentals } from '../lib/accidentals'
@@ -395,21 +395,35 @@ interface Bar {
   end?: boolean
   /** Casa de repetição ("1." / "2."): na volta, toca-se a casa seguinte. */
   ending?: string
+  /** Sinais em cima do compasso: Segno/Coda no começo; Para o Coda, D.S., D.C., Fine no fim. */
+  start: NavMark[]
+  finish: NavMark[]
 }
 
 /** Divide "||: C | F G :|| x2" em compassos e o que sobra depois da última barra ("x2"). */
 function splitBars(text: string): { bars: Bar[]; note: string } {
-  const segs = text.split('|')
-  const lead = segs.shift() ?? ''
-  const tail = segs.pop() ?? ''
-  const tailIsBar = isChordLine(tail)
-  const raw = [...(lead.trim() ? [lead] : []), ...segs, ...(tailIsBar ? [tail] : [])]
+  const segs = text.split('|').map(extractNavMarks)
+  const lead = segs.shift() ?? { text: '', marks: [] }
+  const tail = segs.pop() ?? { text: '', marks: [] }
+  const tailIsBar = isChordLine(tail.text)
   const bars: Bar[] = []
   let double = false
+  // Sinal escrito fora de um compasso ("Segno | C |", "| G | Para o Coda"): o de começo vai
+  // para o compasso seguinte; o de fim, para o anterior.
+  let pending: NavMark[] = []
+  const place = (marks: NavMark[]) => {
+    for (const m of marks) {
+      if (navMarkAtStart(m) || !bars.length) pending.push(m)
+      else bars[bars.length - 1].finish.push(m)
+    }
+  }
+  const raw = [...(lead.text.trim() ? [lead] : []), ...segs, ...(tailIsBar ? [tail] : [])]
+  if (!lead.text.trim()) place(lead.marks)
   for (const seg of raw) {
-    let t = seg.trim()
+    let t = seg.text.trim()
     if (!t) {
-      double = true
+      if (seg.marks.length) place(seg.marks)
+      else double = true
       continue
     }
     const open = t.startsWith(':')
@@ -417,12 +431,65 @@ function splitBars(text: string): { bars: Bar[]; note: string } {
     t = t.replace(/^:|:$/g, '').trim()
     const ending = t.match(/^(\d)\.\s*/)
     if (ending) t = t.slice(ending[0].length)
-    bars.push({ text: t, open, close, double: double || open, ending: ending?.[1] })
+    bars.push({
+      text: t,
+      open,
+      close,
+      double: double || open,
+      ending: ending?.[1],
+      start: [...pending, ...seg.marks.filter(navMarkAtStart)],
+      finish: seg.marks.filter((m) => !navMarkAtStart(m)),
+    })
+    pending = []
     double = false
   }
   // Barra dupla no fim ("... | G ||") fecha o último compasso com traço grosso.
   if (double && bars.length) bars[bars.length - 1].end = true
-  return { bars, note: tailIsBar ? '' : tail.trim().replace(/^\(|\)$/g, '') }
+  if (!tailIsBar) place(tail.marks)
+  return { bars, note: tailIsBar ? '' : tail.text.trim().replace(/^\(|\)$/g, '') }
+}
+
+/** Segno e Coda desenhados (iguais em todo aparelho e no PDF); os outros sinais por escrito. */
+function NavSign({ mark }: { mark: NavMark }) {
+  const label = NAV_LABELS[mark]
+  if (mark === 'segno')
+    return (
+      <svg viewBox="0 0 20 26" className="h-[1.3em] w-auto" role="img" aria-label={label}>
+        <title>{label}</title>
+        <path d="M14 6.5c-1-3-8-3.4-8 .6 0 4.4 8 4 8 8.8 0 4.4-6.6 4.6-8 1.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <line x1="4" y1="22" x2="16" y2="4" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="4.5" cy="11" r="1.6" fill="currentColor" />
+        <circle cx="15.5" cy="15" r="1.6" fill="currentColor" />
+      </svg>
+    )
+  const coda = (
+    <svg viewBox="0 0 20 26" className="h-[1.3em] w-auto" role="img" aria-label="Coda">
+      <title>Coda</title>
+      <ellipse cx="10" cy="13" rx="5.5" ry="7" fill="none" stroke="currentColor" strokeWidth="2" />
+      <line x1="10" y1="2" x2="10" y2="24" stroke="currentColor" strokeWidth="1.5" />
+      <line x1="1.5" y1="13" x2="18.5" y2="13" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+  if (mark === 'coda') return coda
+  return (
+    <span className="inline-flex items-center gap-1 font-sans text-[0.72em] font-bold whitespace-nowrap italic">
+      {label}
+      {mark === 'toCoda' && <span className="text-[1.25em] not-italic">{coda}</span>}
+    </span>
+  )
+}
+
+/** Antecipação: colcheia ligada (o acorde entra meio tempo antes). */
+function PushMark() {
+  return (
+    <svg viewBox="0 0 22 26" className="h-[1.15em] w-auto text-chord" role="img" aria-label="Antecipação">
+      <title>Antecipação: entra uma colcheia antes, ligada</title>
+      <ellipse cx="7" cy="17" rx="4.2" ry="3" transform="rotate(-22 7 17)" fill="currentColor" />
+      <line x1="10.8" y1="16" x2="10.8" y2="2" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M10.8 2 q5 3 4 9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3 23 q8 4 16 0" fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  )
 }
 
 /**
@@ -461,11 +528,26 @@ function BarRow({
                 'relative flex min-h-[2.4em] items-end gap-[1.4ch] py-0.5 pr-[1.2ch] pl-[1ch]',
                 // Casa 1 / 2: o colchete por cima do compasso, como na partitura.
                 b.ending && 'mt-1 border-t-2 pt-[0.9em]',
+                (b.start.length > 0 || b.finish.length > 0) && (b.ending ? 'mt-[1.6em]' : 'mt-[1.4em]'),
                 b.double ? 'border-l-4' : 'border-l-2',
                 last && (b.close || b.end ? 'border-r-4' : 'border-r-2'),
                 'border-muted/60',
               )}
             >
+              {b.start.length > 0 && (
+                <span className="absolute bottom-full left-0 flex items-end gap-1 pb-0.5 text-text">
+                  {b.start.map((m, n) => (
+                    <NavSign key={n} mark={m} />
+                  ))}
+                </span>
+              )}
+              {b.finish.length > 0 && (
+                <span className="absolute right-0 bottom-full flex items-end gap-2 pb-0.5 text-text">
+                  {b.finish.map((m, n) => (
+                    <NavSign key={n} mark={m} />
+                  ))}
+                </span>
+              )}
               {b.open && <span className="-ml-[0.6ch] font-black text-muted">:</span>}
               {b.ending && (
                 <span className="absolute -top-[0.15em] left-[0.6ch] font-sans text-[0.7em] font-bold text-muted">{b.ending}.</span>
@@ -474,7 +556,10 @@ function BarRow({
                 // A figura em cima; cada coisa ocupa no compasso o espaço do tempo que dura.
                 const slot = (body: React.ReactNode, rest = false) => (
                   <span key={j} className="flex flex-col items-start" style={{ minWidth: `${e.beats * 3}ch` }}>
-                    <NoteFigure quarters={e.beats} rest={rest} />
+                    <span className="flex items-end gap-0.5">
+                      <NoteFigure quarters={e.beats} rest={rest} />
+                      {e.kind === 'chord' && e.push && <PushMark />}
+                    </span>
                     {body}
                   </span>
                 )
