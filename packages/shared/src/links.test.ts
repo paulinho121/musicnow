@@ -24,15 +24,16 @@ describe('mainArtist', () => {
 describe('links', () => {
   it('monta o endereço da música no Cifra Club e as buscas', () => {
     const links = chordLinks({ title: 'Talking to the Moon', artist: 'Bruno Mars' })
-    expect(links.map((l) => l.id)).toEqual(['cifraclub', 'ultimate-guitar', 'web'])
+    expect(links.map((l) => l.id)).toEqual(['cifraclub', 'ultimate-guitar', 'chordsheet', 'web'])
     expect(links[0].url).toBe('https://www.cifraclub.com.br/bruno-mars/talking-to-the-moon/')
     expect(links[1].url).toContain('value=Talking%20to%20the%20Moon%20Bruno%20Mars')
-    expect(links[2].url).toContain('q=cifra%20Talking%20to%20the%20Moon%20Bruno%20Mars')
+    expect(links[2].url).toContain('q=site%3Achordsheet.com%20Talking%20to%20the%20Moon%20Bruno%20Mars')
+    expect(links[3].url).toContain('q=cifra%20Talking%20to%20the%20Moon%20Bruno%20Mars')
     expect(youtubeSearchUrl({ title: 'Talking to the Moon', artist: 'Bruno Mars' })).toBe(
       'https://www.youtube.com/results?search_query=Talking%20to%20the%20Moon%20Bruno%20Mars',
     )
   })
   it('sem artista, não chuta o endereço do Cifra Club', () => {
-    expect(chordLinks({ title: 'Música Nova' }).map((l) => l.id)).toEqual(['ultimate-guitar', 'web'])
+    expect(chordLinks({ title: 'Música Nova' }).map((l) => l.id)).toEqual(['ultimate-guitar', 'chordsheet', 'web'])
   })
 })

@@ -43,6 +43,13 @@ export function chordLinks(song: SongRef) {
     url: `https://www.ultimate-guitar.com/search.php?search_type=title&value=${q(terms(song))}`,
     hint: 'Busca no Ultimate Guitar (inglês)',
   })
+  // Busca dentro do chordsheet.com pelo Google (cifras em compassos; colar no editor converte sozinho).
+  links.push({
+    id: 'chordsheet',
+    label: 'Chordsheet',
+    url: `https://www.google.com/search?q=${q(`site:chordsheet.com ${terms(song)}`)}`,
+    hint: 'Busca no chordsheet.com (cifras em compassos)',
+  })
   links.push({
     id: 'web',
     label: 'Outros sites',
