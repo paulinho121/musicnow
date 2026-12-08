@@ -3,11 +3,14 @@
 
 const sent = new Map<string, number>()
 
-/** Erros que não são do app (extensões do navegador, avisos inofensivos). */
+/**
+ * Erros que não são do app: extensões do navegador, avisos inofensivos e os scripts que o
+ * navegador interno do Instagram/Facebook injeta na página ("iabjs://...", "Java object is gone").
+ */
 function ignored(message: string, stack: string) {
   return (
-    /ResizeObserver loop|Script error\.?$|AbortError|The user aborted|Load failed$/i.test(message) ||
-    /(chrome|moz|safari)-extension:\/\//.test(stack)
+    /ResizeObserver loop|Script error\.?$|AbortError|The user aborted|Load failed$|Java object is gone/i.test(message) ||
+    /(chrome|moz|safari)-extension:\/\/|iabjs:\/\//.test(stack)
   )
 }
 
